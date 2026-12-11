@@ -88,3 +88,33 @@ python src/backtest.py
 ## 指定股票清單
 
 編輯 `config/symbols.txt`，每行一個代號，保留前導零（例如 `0050`）。支援 `#` 註解及逗號分隔。清單為空時程式會停止，絕不退回抓取全市場。歷史補齊及每日增量都只處理清單內股票。
+
+
+## Professional K-line workstation (React + FastAPI)
+
+The new interface is a separate application. The original Streamlit viewer remains available on port 8501 as a fallback.
+
+### First-time setup in GitHub Codespaces
+
+```bash
+pip install -r requirements.txt
+cd frontend
+npm install
+cd ..
+```
+
+Then start the API and frontend (or reload the Codespace after installing dependencies; the devcontainer will auto-start them):
+
+```bash
+python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+
+In a second terminal:
+
+```bash
+npm --prefix frontend run dev
+```
+
+Open the forwarded port **5173** for the professional interface. API health check: `http://127.0.0.1:8000/api/health`.
+
+Current first release supports historical daily Parquet data, adjusted/raw price switching, date filtering, candlesticks, volume, and MA5/20/60. It does not provide intraday bars, live quotes, order entry, or trading execution. Chart rendering and pointer interactions run in the browser using Lightweight Charts; FastAPI serves the local Parquet data.
