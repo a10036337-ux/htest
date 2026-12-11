@@ -1,4 +1,3 @@
-
 {
   "forwardPorts": [8501],
   "portsAttributes": {
@@ -8,5 +7,5 @@
       "visibility": "private"
     }
   },
-  "postAttachCommand": "bash -lc 'if ! curl -fsS http://127.0.0.1:8501/_stcore/health >/dev/null; then nohup streamlit run app.py --server.address 0.0.0.0 --server.port 8501 > /tmp/streamlit.log 2>&1 < /dev/null & fi'"
+  "postAttachCommand": "bash -lc 'if ! curl -fsS http://127.0.0.1:8501/_stcore/health >/dev/null; then nohup python3 -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501 > /tmp/streamlit.log 2>&1 < /dev/null & fi'"
 }
