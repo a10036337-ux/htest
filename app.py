@@ -191,11 +191,14 @@ def make_chart(
         ), row=1, col=1)
 
     if "volume" in frame.columns:
+        # 原始成交量以「股」為單位；圖表改以「百萬股 (M shares)」呈現。
+        volume_m = pd.to_numeric(frame["volume"], errors="coerce") / 1_000_000
         volume_colors = [UP if c >= o else DOWN for o, c in zip(frame["open"], frame["close"])]
         fig.add_trace(go.Bar(
-            x=frame["date"], y=frame["volume"], name="Volume",
-            marker_color=volume_colors, opacity=0.8,
-            hovertemplate="Volume: %{y:,.0f}<extra></extra>",
+            x=frame["date"], y=volume_m, name="Volume",
+            marker=dict(color=volume_colors, line=dict(width=0)),
+            opacity=0.9,
+            hovertemplate="Volume: %{y:.2f}M shares<extra></extra>",
         ), row=2, col=1)
 
     next_row = 3
@@ -253,7 +256,17 @@ def make_chart(
     )
     fig.update_xaxes(title_text="DATE", row=rows, col=1)
     fig.update_yaxes(title_text="PRICE", row=1, col=1)
-    fig.update_yaxes(title_text="VOL", row=2, col=1)
+    if "volume" in frame.columns:
+        volume_max_m = pd.to_numeric(frame["volume"], errors="coerce").max() / 1_000_000
+        fig.update_yaxes(
+            title_text="VOL (M SHARES)",
+            range=[0, float(volume_max_m) * 1.10],
+            tickformat=".1f",
+            rangemode="tozero",
+            row=2, col=1,
+        )
+    else:
+        fig.update_yaxes(title_text="VOL", row=2, col=1)
     return fig
 
 
