@@ -89,32 +89,25 @@ python src/backtest.py
 
 編輯 `config/symbols.txt`，每行一個代號，保留前導零（例如 `0050`）。支援 `#` 註解及逗號分隔。清單為空時程式會停止，絕不退回抓取全市場。歷史補齊及每日增量都只處理清單內股票。
 
-
 ## Professional K-line workstation (React + FastAPI)
 
-The new interface is a separate application. The original Streamlit viewer remains available on port 8501 as a fallback.
+新版專業介面使用 React + TypeScript + TradingView Lightweight Charts，後端使用 FastAPI 讀取 `data/prices` 的 Parquet。舊版 Streamlit 程式碼仍保留，但 Codespaces 預設將 8501 提供給新版工作站。
 
-### First-time setup in GitHub Codespaces
+### GitHub Codespaces
+
+- 新版前端固定使用 port `8501`。
+- FastAPI 固定使用 port `8000`。
+- 第一次安裝依賴：
 
 ```bash
 pip install -r requirements.txt
-cd frontend
-npm install
-cd ..
+npm --prefix frontend install
 ```
 
-Then start the API and frontend (or reload the Codespace after installing dependencies; the devcontainer will auto-start them):
+- 啟動服務：`bash scripts/start-htrade.sh`。
+- 前端網址：Codespaces 的轉發網址 `https://<CODESPACE_NAME>-8501.app.github.dev`。
+- API 健康檢查：`http://127.0.0.1:8000/api/health`。
 
-```bash
-python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
-```
+Codespaces 開啟終端機時，可由使用者的 shell 啟動設定呼叫 `scripts/start-htrade.sh`，讓前後端自動啟動；`.devcontainer/devcontainer.json` 也已設定在容器附加時啟動兩個服務。
 
-In a second terminal:
-
-```bash
-npm --prefix frontend run dev
-```
-
-Open the forwarded port **5173** for the professional interface. API health check: `http://127.0.0.1:8000/api/health`.
-
-Current first release supports historical daily Parquet data, adjusted/raw price switching, date filtering, candlesticks, volume, and MA5/20/60. It does not provide intraday bars, live quotes, order entry, or trading execution. Chart rendering and pointer interactions run in the browser using Lightweight Charts; FastAPI serves the local Parquet data.
+目前版本支援歷史日 K Parquet、還原／原始價格切換、日期篩選、K 棒、成交量及 MA5/20/60。尚未支援分鐘 K、即時報價、下單或交易執行。
