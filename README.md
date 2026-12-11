@@ -40,6 +40,29 @@ $env:START_DATE="2010-01-01"
 python src/pipeline.py --mode backfill
 ```
 
+## Historical K-line viewer
+
+本專案新增 Streamlit + Plotly 歷史日 K 檢視器，直接讀取已下載的 Parquet，不會呼叫 Fugle API，也不會修改原始資料。
+
+本機啟動：
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+啟動後在瀏覽器開啟 Streamlit 顯示的網址（通常是 `http://localhost:8501`）。
+
+功能：
+- 自動掃描 `data/prices/*_adjusted.parquet` 或 `*_raw.parquet`，列出已下載股票。
+- 切換還原價格／原始價格。
+- 選擇日期區間，顯示互動式日 K 與成交量。
+- 顯示最新收盤價、區間漲跌幅、資料筆數及累計成交量。
+- 可展開歷史資料表，並下載篩選後的 CSV。
+- 若資料放在其他位置，可在左側「Parquet 資料夾」輸入資料目錄。
+
+注意：檢視器預設讀取專案根目錄下的 `data/prices`。若 GitHub Actions 產生的 Parquet 沒有同步到本機，請先執行 `git pull` 或下載資料檔，再啟動檢視器。還原價格僅供歷史分析，不代表實際可成交價格。
+
 ## Data layout
 
 - `data/prices/{symbol}_adjusted.parquet`、`{symbol}_raw.parquet`: date, symbol, price_type, OHLC, volume, turnover, change。原始與還原價格分開保存。
