@@ -247,11 +247,13 @@ def make_chart(
     fig.update_xaxes(
         showgrid=True, gridcolor=GRID, gridwidth=0.5,
         showspikes=True, spikemode="across", spikesnap="cursor",
+        spikecolor="#ffffff", spikethickness=1, spikedash="dash",
         rangeslider_visible=False, zeroline=False,
     )
     fig.update_yaxes(
         showgrid=True, gridcolor=GRID, gridwidth=0.5,
         showspikes=True, spikemode="across", spikesnap="cursor",
+        spikecolor="#ffffff", spikethickness=1, spikedash="dash",
         side="right", zeroline=False,
     )
     fig.update_xaxes(title_text="DATE", row=rows, col=1)
