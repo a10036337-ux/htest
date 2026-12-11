@@ -26,7 +26,7 @@ function ChartPanel({bars,ma}:{bars:Bar[];ma:string[]}) {
     candle.setData(bars.map(b=>({time:b.date as Time,open:b.open,high:b.high,low:b.low,close:b.close})));
     const colors:Record<string,string>={MA5:"#f5c45e",MA20:"#55a6ff",MA60:"#bd91f7"};
     ma.forEach(key=>{
-      const line=chart.addSeries(LineSeries,{color:colors[key],lineWidth:key==="MA20"?2:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
+      const line=chart.addSeries(LineSeries,{color:colors[key],lineWidth:(key==="MA20"?2:1) as 1|2,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false});
       line.setData(bars.filter(b=>b[key as keyof Bar]!=null).map(b=>({time:b.date as Time,value:Number(b[key as keyof Bar])})));
     });
     const volume=chart.addSeries(HistogramSeries,{priceScaleId:"volume",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});
@@ -97,7 +97,7 @@ export default function App(){
         {!busy&&!error&&bars.length===0&&<div className="empty">選擇股票以載入歷史 K 線</div>}
         <div className="chart-foot"><span>紅漲綠跌 · 滑鼠滾輪縮放 · 拖曳平移 · 十字游標</span><span>{bars.length.toLocaleString()} BARS</span></div>
       </section>
-      <footer>HTRADE MARKET ANALYTICS <span>DATA SOURCE: LOCAL PARQUET · NOT REAL-TIME QUOTES</span></footer>
+      <footer>HTRADE MARKET ANALYTICS <span>DATA SOURCE: LOCAL PARQUET · NOT REAL-TIME QUOTES · CHARTING BY <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TRADINGVIEW LIGHTWEIGHT CHARTS</a></span></footer>
     </main>
   </div>;
 }
