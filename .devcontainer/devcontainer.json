@@ -1,11 +1,21 @@
 {
-  "forwardPorts": [8501],
+  "forwardPorts": [5173, 8000, 8501],
   "portsAttributes": {
-    "8501": {
-      "label": "台股歷史K線看盤系統",
+    "5173": {
+      "label": "HTRADE 專業 K 線工作站",
       "onAutoForward": "openBrowser",
+      "visibility": "private"
+    },
+    "8000": {
+      "label": "HTRADE FastAPI",
+      "onAutoForward": "ignore",
+      "visibility": "private"
+    },
+    "8501": {
+      "label": "HTRADE 舊版 Streamlit",
+      "onAutoForward": "notify",
       "visibility": "private"
     }
   },
-  "postAttachCommand": "bash -lc 'if ! curl -fsS http://127.0.0.1:8501/_stcore/health >/dev/null; then nohup python3 -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501 > /tmp/streamlit.log 2>&1 < /dev/null & fi'"
+  "postAttachCommand": "bash -lc 'if ! curl -fsS http://127.0.0.1:8000/api/health >/dev/null; then nohup python3 -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 > /tmp/htrade-api.log 2>&1 < /dev/null & fi; if [ -d frontend/node_modules ] && ! curl -fsS http://127.0.0.1:5173 >/dev/null; then nohup npm --prefix frontend run dev > /tmp/htrade-frontend.log 2>&1 < /dev/null & fi; if ! curl -fsS http://127.0.0.1:8501/_stcore/health >/dev/null; then nohup python3 -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501 > /tmp/streamlit.log 2>&1 < /dev/null & fi'"
 }
