@@ -77,6 +77,10 @@ def bars(
     end: str | None = None,
 ):
     frame = read_frame(symbol, price_type)
+    # Calculate moving averages on the full history before applying the view window.
+    frame["MA5"] = frame["close"].rolling(5).mean()
+    frame["MA20"] = frame["close"].rolling(20).mean()
+    frame["MA60"] = frame["close"].rolling(60).mean()
     if start:
         frame = frame[frame["date"] >= pd.Timestamp(start)]
     if end:
@@ -86,9 +90,6 @@ def bars(
 
     frame = frame.copy()
     frame["date"] = frame["date"].dt.strftime("%Y-%m-%d")
-    frame["MA5"] = frame["close"].rolling(5).mean()
-    frame["MA20"] = frame["close"].rolling(20).mean()
-    frame["MA60"] = frame["close"].rolling(60).mean()
     frame = frame.astype(object).where(pd.notna(frame), None)
     columns = ["date", "open", "high", "low", "close", "volume", "turnover", "change", "MA5", "MA20", "MA60"]
     selected = [column for column in columns if column in frame.columns]
